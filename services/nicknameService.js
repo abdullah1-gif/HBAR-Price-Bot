@@ -3,36 +3,34 @@ let previousNickname = null;
 
 async function updateNickname(client, coin, price) {
   try {
-    let emoji = "⚪";
+    const nickname = `${coin.symbol} $${price.toFixed(coin.decimals)}`;
 
-    if (previousPrice !== null) {
-      if (price > previousPrice) {
-        emoji = "🟢";
-      } else if (price < previousPrice) {
-        emoji = "🔴";
-      }
-    }
-
-    previousPrice = price;
-
-    const nickname = `${emoji} ${coin.symbol} $${price.toFixed(coin.decimals)}`;
-
-    // Skip if nickname hasn't changed
     if (nickname === previousNickname) {
-      console.log("⏭ Nickname unchanged.");
+      console.log("Nickname unchanged.");
       return;
     }
 
     previousNickname = nickname;
+    previousPrice = price;
 
     for (const guild of client.guilds.cache.values()) {
-      const me = guild.members.me;
+      try {
+        const me = guild.members.me;
 
-      if (!me) continue;
+        if (!me) {
+          console.log(`Bot member not found in ${guild.name}`);
+          continue;
+        }
 
-      await me.setNickname(nickname);
+        await me.setNickname(nickname);
 
-      console.log(`✅ ${guild.name} → ${nickname}`);
+        console.log(`${guild.name} -> ${nickname}`);
+      } catch (error) {
+        console.error(
+          `Failed to update nickname in ${guild.name}:`,
+          error.message
+        );
+      }
     }
   } catch (error) {
     console.error("Nickname Update Error:", error.message);
